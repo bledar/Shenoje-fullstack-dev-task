@@ -17,3 +17,13 @@ X-User-Id: 1
 ### Get note by id
 GET http://localhost:4000/api/notes/3
 X-User-Id: 3
+
+### Update note by id
+PATCH http://localhost:4000/api/notes/2
+X-User-Id: 1
+Content-Type: application/json
+
+{
+  "title": "Updated Note Title",
+  "body": "This is the updated content of the note."
+}

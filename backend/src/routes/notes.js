@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { query } from "../db.js";
-import { notFound } from "../errors.js";
-import { parseId } from "../validation.js";
+import { forbidden, notFound } from "../errors.js";
+import { noteUpdateSchema, parseBody, parseId } from "../validation.js";
 
 export const notesRouter = Router();
 
@@ -79,4 +79,38 @@ notesRouter.get("/:id", async (req, res) => {
   const note = await findVisibleNote(id, req.user.id);
   if (!note) throw notFound();
   res.json({ success: true, note });
+});
+
+// The note the user is allowed to change: visible to them (else 404) and
+// theirs (else 403, because a reader can see it but may not change it).
+async function findOwnNote(noteId, user, forbiddenMessage) {
+  const note = await findVisibleNote(noteId, user.id);
+  if (!note) throw notFound();
+  if (!note.is_owner) throw forbidden(forbiddenMessage);
+  return note;
+}
+
+// PATCH /api/notes/:id: edit the title and/or body of the user's own note.
+notesRouter.patch("/:id", async (req, res) => {
+  const id = parseId(req.params.id);
+  const changes = parseBody(noteUpdateSchema, req.body);
+  await findOwnNote(id, req.user, "Ky shënim është ndarë me ju vetëm për lexim. Vetëm pronari mund ta ndryshojë.");
+
+  // The WHERE repeats the owner and trash checks, so a note trashed between
+  // the check above and this update is not changed (rowCount 0 -> 404).
+  // COALESCE keeps a field that was not sent; an empty body ("") is a real value.
+  const { rowCount } = await query(
+    `UPDATE notes n
+        SET title = COALESCE($1, n.title),
+            body = COALESCE($2, n.body),
+            updated_at = now()
+      WHERE n.id = $3
+        AND n.user_id = $4
+        AND NOT EXISTS (SELECT 1 FROM trash t WHERE t.note_id = n.id)`,
+    [changes.title ?? null, changes.body ?? null, id, req.user.id],
+  );
+  if (rowCount === 0) throw notFound();
+
+  const note = await findVisibleNote(id, req.user.id);
+  res.json({ success: true, message: "Shënimi u ruajt.", note });
 });
