@@ -43,7 +43,7 @@ function NavItem({ item, active, className = '' }) {
       // exact: the router alone would also mark "/notes" active on /notes/3.
       activeOptions={{ exact: true }}
       aria-current={active ? 'page' : undefined}
-      className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 ${
+      className={`flex items-center justify-between gap-2 rounded-md py-1.5 ${
         active ? 'bg-brand-50 font-medium text-brand-700' : 'text-slate-600 hover:bg-slate-100'
       } ${className}`}
     >
@@ -63,7 +63,7 @@ export default function Layout() {
         <div className="px-5 pt-5 pb-4 text-base font-semibold">Shënime Takimesh</div>
         <nav className="space-y-0.5 px-3 text-sm">
           {NAV.map((item) => (
-            <NavItem key={item.to} item={item} active={item.to === section} />
+            <NavItem key={item.to} item={item} active={item.to === section} className="px-2.5" />
           ))}
         </nav>
         <div className="mt-auto border-t border-slate-200 p-3">
@@ -80,9 +80,10 @@ export default function Layout() {
               <UserPicker id="user-picker-mobile" />
             </div>
           </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 py-2 text-sm">
+          {/* The three tabs fit a 375 px screen; narrower ones scroll sideways. */}
+          <nav className="flex gap-1 overflow-x-auto px-2 py-2 text-sm">
             {NAV.map((item) => (
-              <NavItem key={item.to} item={item} active={item.to === section} className="shrink-0" />
+              <NavItem key={item.to} item={item} active={item.to === section} className="shrink-0 px-2" />
             ))}
           </nav>
         </div>

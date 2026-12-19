@@ -92,7 +92,8 @@ frontend/src/
 - **Validation is checked twice.** The editor checks the same limits as the API before saving (`features/edit-note/validation.js`), but the API remains the source of truth.
 - **Sidebar highlight.** Own and shared notes share one URL (`/notes/:id`), so the URL alone can't say which section a note page belongs to. The sidebar reads `is_owner` from the note (the same cached query as the page, so no extra request): owners see "Shënimet e mia" highlighted, shared readers "Të ndara me mua". Until the note loads, nothing is highlighted rather than the wrong section.
 - **Search** filters by title in the browser. The lists are small, and the API has no search parameter.
-- **Mobile.** Below 768 px the sidebar becomes a top bar holding the user picker and the three sections as scrollable tabs.
+- **Mobile.** Below 768 px the sidebar becomes a top bar holding the user picker and the three sections as tabs. Checked in headless Chrome at 375 px: no view is wider than the screen, and in Koshi the buttons move under each note's title.
+- **Dates without `Intl`.** Chrome ships trimmed locale data without Albanian, so `Intl.DateTimeFormat('sq')` silently shows English there ("27 November 2026"), while Node, and so the tests, show Albanian. `lib/format.js` writes dates, times and "… më parë" out by hand with Albanian month names and plurals.
 - **Optional extras that were done:**
   - **Unsaved changes warning:** an in-app dialog for in-app navigation (`useBlocker`), and the browser's own warning on refresh or close.
     - Switching user while editing would also lose the edits, but it isn't a navigation, so `useBlocker` can't see it. The editor registers its "has unsaved changes" check in a small `UnsavedChangesContext`, and the user picker asks it before switching, with the same dialog.
@@ -100,8 +101,8 @@ frontend/src/
     - It sends one request per note in parallel, using the existing endpoints.
     - Notes that fail stay selected, and the toast shows how many failed and why.
     - Deleting several notes still needs a confirming click.
-  - **Frontend tests** (46, Vitest + Testing Library):
-    - Unit tests for the axios error handling, the editor's validation rules, and safe Markdown rendering (raw HTML, `javascript:` links and images).
+  - **Frontend tests** (51, Vitest + Testing Library):
+    - Unit tests for the axios error handling, the editor's validation rules, the Albanian date formatting, and safe Markdown rendering (raw HTML, `javascript:` links and images).
     - Flow tests render the **whole app** (real routes and providers) at a URL, against a small in-memory fake of the API. The fake is plugged in as the axios adapter, so the app's own interceptors (`X-User-Id`, `ApiError`) still run.
     - They cover the user picker and switching user, the lists, search, loading, empty and error states, shared notes being read-only, editing (saving, field errors from the client and the API, the preview tab, trashing), the unsaved changes dialog (leaving and switching user), and Koshi (restore, the two-click delete, selecting several).
     - The fake API is not the real one: the backend's rules are tested against Postgres in `backend/test`.

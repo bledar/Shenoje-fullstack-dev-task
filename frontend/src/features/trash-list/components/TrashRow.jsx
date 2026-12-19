@@ -19,7 +19,8 @@ export default function TrashRow({ note, selected, onToggleSelected, confirming,
         <p className="font-medium break-words">{note.title}</p>
         <p className="text-xs text-slate-500">Hedhur në kosh më {formatDate(note.trashed_at)}</p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      {/* On a phone the actions get their own line under the title (indented past the checkbox). */}
+      <div className="flex w-full flex-wrap gap-2 pl-7 sm:w-auto sm:pl-0">
         <RestoreNoteButton noteId={note.id} />
         <DeleteNoteButton
           noteId={note.id}
