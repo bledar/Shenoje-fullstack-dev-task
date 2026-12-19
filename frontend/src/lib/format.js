@@ -1,26 +1,45 @@
-// Albanian formatting with the built-in Intl API (no date library needed):
-// "21 nëntor 2026", "10:30", "2 orë më parë".
+// Albanian formatting: "21 nëntor 2026", "10:30", "2 orë më parë".
+//
+// Written out by hand instead of Intl: Chrome ships trimmed locale data
+// without Albanian, so Intl.DateTimeFormat('sq') silently falls back to
+// English there ("21 November 2026") while Node and Firefox show Albanian.
 
-const dateFmt = new Intl.DateTimeFormat('sq', { day: 'numeric', month: 'long', year: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat('sq', { hour: '2-digit', minute: '2-digit', hour12: false });
-const relativeFmt = new Intl.RelativeTimeFormat('sq', { numeric: 'auto' });
+const MONTHS = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
+const pad = (n) => String(n).padStart(2, '0');
 
-export const formatDate = (iso) => dateFmt.format(new Date(iso));
-export const formatTime = (iso) => timeFmt.format(new Date(iso));
+// In the user's own time zone, like the rest of the UI.
+export function formatDate(iso) {
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+export function formatTime(iso) {
+  const d = new Date(iso);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export const formatDuration = (sec) => `${Math.max(1, Math.round(sec / 60))} min`;
 
+// [seconds in one unit, singular, plural]
 const UNITS = [
-  ['year', 365 * 24 * 3600],
-  ['month', 30 * 24 * 3600],
-  ['day', 24 * 3600],
-  ['hour', 3600],
-  ['minute', 60],
+  [365 * 24 * 3600, 'vit', 'vjet'],
+  [30 * 24 * 3600, 'muaj', 'muaj'],
+  [24 * 3600, 'ditë', 'ditë'],
+  [3600, 'orë', 'orë'],
+  [60, 'minutë', 'minuta'],
 ];
 
-export function formatRelative(iso) {
-  const diffSec = (new Date(iso).getTime() - Date.now()) / 1000;
-  for (const [unit, size] of UNITS) {
-    if (Math.abs(diffSec) >= size) return relativeFmt.format(Math.round(diffSec / size), unit);
+// How long ago: "tani", "5 minuta më parë", "dje", "2 muaj më parë".
+// Only used for past times (when a note was last changed); a time slightly in
+// the future (clocks out of step) counts as "tani".
+export function formatRelative(iso, now = Date.now()) {
+  const seconds = (now - new Date(iso).getTime()) / 1000;
+  for (const [size, one, many] of UNITS) {
+    if (seconds >= size) {
+      const n = Math.floor(seconds / size);
+      if (one === 'ditë' && n === 1) return 'dje';
+      return `${n} ${n === 1 ? one : many} më parë`;
+    }
   }
   return 'tani';
 }
