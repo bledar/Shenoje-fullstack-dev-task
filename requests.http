@@ -31,3 +31,12 @@ Content-Type: application/json
 ### Delete note by id
 DELETE http://localhost:4000/api/notes/2
 X-User-Id: 1
+
+
+### Get trash notes
+GET http://localhost:4000/api/trash
+X-User-Id: 1
+
+### Restore note from trash POST /api/trash/:id/restore
+POST http://localhost:4000/api/trash/2/restore
+X-User-Id: 1
