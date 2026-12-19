@@ -1,0 +1,14 @@
+GET http://localhost:4000/api/health
+
+### Get users
+
+GET http://localhost:4000/api/users
+
+### Get notes
+GET http://localhost:4000/api/notes
+X-User-Id: 1
+
+
+### Get shared notes
+GET http://localhost:4000/api/notes/shared
+X-User-Id: 1
