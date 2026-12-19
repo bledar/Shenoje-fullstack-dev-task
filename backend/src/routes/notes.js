@@ -1,20 +1,10 @@
 import { Router } from "express";
 import { query } from "../db.js";
+import { EXCERPT_SQL } from "../sql.js";
 import { forbidden, notFound } from "../errors.js";
 import { noteUpdateSchema, parseBody, parseId } from "../validation.js";
 
 export const notesRouter = Router();
-
-const EXCERPT_LIMIT = 160;
-// Plain-text preview for note cards, so lists never send the full Markdown body.
-// Strips Markdown at line starts (headings, quotes, bullets, checkboxes,
-// numbered lists) and inline * _ ` ~, collapses whitespace, keeps 160 characters.
-const EXCERPT_SQL = `
-  left(
-    btrim(regexp_replace(
-      regexp_replace(n.body, '^\\s*([#>]+|[-+*]\\s+(\\[[ xX]\\]\\s*)?|\\d+\\.\\s+)|[*_\`~]', '', 'gn'),
-      '\\s+', ' ', 'g')),
-    ${EXCERPT_LIMIT})`;
 
 // GET /api/notes: the user's own notes, not in the trash, newest meeting first.
 notesRouter.get("/", async (req, res) => {
