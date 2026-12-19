@@ -7,6 +7,7 @@ import { notesRouter } from "./routes/notes.js";
 import { trashRouter } from "./routes/trash.js";
 
 export const app = express();
+app.disable("x-powered-by");
 app.use(cors());
 // 1 MB leaves room for a 50 000-character body (Albanian letters can take 2 bytes),
 // so an over-long body gets the validation message, not "too large".
@@ -15,13 +16,13 @@ app.use(loadUser);
 
 app.get("/api/health", async (_req, res) => {
   const { rows } = await query("SELECT count(*)::int AS notes FROM notes");
-  res.json({ ok: true, ...rows[0] });
+  res.json({ success: true, ok: true, ...rows[0] });
 });
 
 // Unauthenticated helper so the frontend can render a user switcher.
 app.get("/api/users", async (_req, res) => {
   const { rows } = await query("SELECT id, name, email FROM users ORDER BY id");
-  res.json(rows);
+  res.json({ success: true, users: rows });
 });
 
 // Routes that need a user. requireUser is per router, so an unknown route
