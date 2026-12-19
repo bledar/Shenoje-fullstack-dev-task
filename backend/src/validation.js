@@ -22,7 +22,9 @@ export const noteUpdateSchema = z
         .optional(),
       body: z
         .string({ invalid_type_error: 'Përmbajtja duhet të jetë tekst.' })
-        .max(50000, 'Përmbajtja mund të ketë deri në 50 000 karaktere.')
+        // Count characters as Postgres does: [...s] splits by code point, so an
+        // emoji is 1 character, not the 2 UTF-16 units .max() would count.
+        .refine((s) => [...s].length <= 50000, 'Përmbajtja mund të ketë deri në 50 000 karaktere.')
         .optional(),
     },
     {
