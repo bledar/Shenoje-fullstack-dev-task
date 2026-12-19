@@ -1,9 +1,14 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    // React Compiler memoizes components and hooks automatically,
+    // so the code does not use useMemo / useCallback by hand.
+    react({ babel: { plugins: ['babel-plugin-react-compiler'] } }),
+    tailwindcss(),
+  ],
   server: {
     port: 5173,
     // Calls to /api/* go to the Express backend, so you don't need CORS in dev.
