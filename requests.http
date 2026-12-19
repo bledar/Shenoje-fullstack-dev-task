@@ -27,3 +27,7 @@ Content-Type: application/json
   "title": "Updated Note Title",
   "body": "This is the updated content of the note."
 }
+
+### Delete note by id
+DELETE http://localhost:4000/api/notes/2
+X-User-Id: 1

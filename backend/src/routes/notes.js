@@ -114,3 +114,22 @@ notesRouter.patch("/:id", async (req, res) => {
   const note = await findVisibleNote(id, req.user.id);
   res.json({ success: true, message: "Shënimi u ruajt.", note });
 });
+
+// DELETE /api/notes/:id: move the user's own note to the trash.
+// Only a trash row is added; the note itself is not changed.
+notesRouter.delete("/:id", async (req, res) => {
+  const id = parseId(req.params.id);
+  await findOwnNote(id, req.user, "Vetëm pronari mund ta hedhë këtë shënim në kosh.");
+
+  // ON CONFLICT: if the note was trashed in the meantime, nothing is inserted
+  // and the user gets 404, the same as for any note already in the trash.
+  const { rowCount } = await query(
+    `INSERT INTO trash (user_id, note_id)
+     VALUES ($1, $2)
+     ON CONFLICT (note_id) DO NOTHING`,
+    [req.user.id, id],
+  );
+  if (rowCount === 0) throw notFound();
+
+  res.json({ success: true, message: "Shënimi u hodh në kosh." });
+});
