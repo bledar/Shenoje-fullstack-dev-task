@@ -1,10 +1,12 @@
 import { useForm } from '@tanstack/react-form';
+import { useBlocker } from '@tanstack/react-router';
 import { useState } from 'react';
 import MarkdownView from '../../components/MarkdownView.jsx';
 import NoteHeader from '../../components/NoteHeader.jsx';
 import NoteMeta from '../../components/NoteMeta.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import TrashNoteButton from '../trash-note/TrashNoteButton.jsx';
+import UnsavedChangesDialog from './components/UnsavedChangesDialog.jsx';
 import { useUpdateNote } from './useUpdateNote.js';
 import { validateBody, validateTitle } from './validation.js';
 
@@ -15,6 +17,7 @@ const errorBorder = (hasError) => (hasError ? 'border-red-400' : 'border-slate-2
 // - The same rules as the API run on every change (validation.js).
 // - On save, the API's own errors are put on the fields (errors.title /
 //   errors.body) and its message is shown in a toast.
+// - Leaving with unsaved changes asks first (useBlocker).
 export default function EditNoteForm({ note }) {
   const toast = useToast();
   const updateNote = useUpdateNote(note.id);
@@ -36,6 +39,17 @@ export default function EditNoteForm({ note }) {
         toast.error('Shënimi nuk u ruajt', error.message);
       }
     },
+  });
+
+  // Unsaved = the values differ from the last saved note. Read from form.state
+  // when a navigation happens, so it is always the current answer.
+  const hasUnsavedChanges = () => !form.state.isDefaultValue;
+  const blocker = useBlocker({
+    // In-app navigation (links, back/forward): our dialog decides.
+    shouldBlockFn: hasUnsavedChanges,
+    // Refresh or closing the tab: the browser shows its own warning.
+    enableBeforeUnload: hasUnsavedChanges,
+    withResolver: true,
   });
 
   const tabClass = (name) =>
@@ -139,6 +153,8 @@ export default function EditNoteForm({ note }) {
           }}
         </form.Field>
       </div>
+
+      <UnsavedChangesDialog open={blocker.status === 'blocked'} onStay={blocker.reset} onLeave={blocker.proceed} />
     </form>
   );
 }

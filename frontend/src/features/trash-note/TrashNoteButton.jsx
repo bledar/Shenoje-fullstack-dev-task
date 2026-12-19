@@ -11,7 +11,9 @@ export default function TrashNoteButton({ noteId }) {
   const onClick = () =>
     trashNote.mutate(noteId, {
       onSuccess: (data) => {
-        navigate({ to: '/notes' });
+        // The note is gone, so unsaved edits no longer matter: skip the
+        // "unsaved changes" question from the editor.
+        navigate({ to: '/notes', ignoreBlocker: true });
         toast.success(data.message);
       },
       onError: (error) => toast.error('Shënimi nuk u hodh në kosh', error.message),
