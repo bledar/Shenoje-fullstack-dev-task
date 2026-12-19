@@ -1,8 +1,8 @@
-import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, redirect } from '@tanstack/react-router';
 import Layout from './components/Layout.jsx';
 import NotFoundPage from './components/NotFoundPage.jsx';
 import { ToastProvider } from './components/Toast.jsx';
-import NoteDetailsPage from './features/note-details/NoteDetailsPage.jsx';
+import { LoadingState } from './components/states.jsx';
 import NotesListPage from './features/notes-list/NotesListPage.jsx';
 import SharedNotesListPage from './features/shared-notes-list/SharedNotesListPage.jsx';
 import TrashListPage from './features/trash-list/TrashListPage.jsx';
@@ -36,7 +36,11 @@ const notesRoute = createRoute({
 const noteRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/notes/$noteId',
-  component: NoteDetailsPage,
+  // Loaded on demand: the editor, TanStack Form and the Markdown renderer are
+  // only needed once a note is opened, so they stay out of the first bundle.
+  // With defaultPreload: 'intent', hovering a note card already fetches it.
+  component: lazyRouteComponent(() => import('./features/note-details/NoteDetailsPage.jsx')),
+  pendingComponent: () => <LoadingState rows={5} />,
 });
 
 const sharedRoute = createRoute({
