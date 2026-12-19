@@ -3,6 +3,7 @@ import express from "express";
 import { query } from "./db.js";
 import { loadUser, requireUser } from "./middleware/auth.js";
 import { errorHandler, routeNotFound } from "./middleware/errors.js";
+import { notesRouter } from "./routes/notes.js";
 
 export const app = express();
 app.use(cors());
@@ -22,4 +23,6 @@ app.get("/api/users", async (_req, res) => {
   res.json(rows);
 });
 
-// TODO: your routes go here.
+// Routes that need a user. requireUser is per router, so an unknown route
+// still gets 404 (not 401) when the header is missing.
+app.use("/api/notes", requireUser, notesRouter);
