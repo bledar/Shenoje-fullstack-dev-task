@@ -1,4 +1,5 @@
-import { Link, Outlet } from '@tanstack/react-router';
+import { Link, Outlet, useLocation, useMatch } from '@tanstack/react-router';
+import { useNote } from '../features/note-details/useNote.js';
 import { useNotes } from '../features/notes-list/useNotes.js';
 import { useSharedNotes } from '../features/shared-notes-list/useSharedNotes.js';
 import UserPicker from '../features/switch-user/UserPicker.jsx';
@@ -17,13 +18,34 @@ function useNav() {
   ];
 }
 
-function NavItem({ item, className = '' }) {
+// Which section to highlight. A note page (/notes/$noteId) belongs to
+// "Shënimet e mia" for its owner and to "Të ndara me mua" for someone it is
+// shared with; only the note's `is_owner` can tell. It comes from the same
+// cached query as the note page, so this adds no request. Until the note has
+// loaded (or if it can't be opened), nothing is highlighted rather than the
+// wrong section.
+function useCurrentSection() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const noteMatch = useMatch({ from: '/notes/$noteId', shouldThrow: false });
+  const note = useNote(noteMatch?.params.noteId);
+
+  if (noteMatch) {
+    if (!note.data) return null;
+    return note.data.is_owner ? '/notes' : '/shared';
+  }
+  return pathname;
+}
+
+function NavItem({ item, active, className = '' }) {
   return (
     <Link
       to={item.to}
-      className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 ${className}`}
-      activeProps={{ className: 'bg-brand-50 font-medium text-brand-700' }}
-      inactiveProps={{ className: 'text-slate-600 hover:bg-slate-100' }}
+      // exact: the router alone would also mark "/notes" active on /notes/3.
+      activeOptions={{ exact: true }}
+      aria-current={active ? 'page' : undefined}
+      className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 ${
+        active ? 'bg-brand-50 font-medium text-brand-700' : 'text-slate-600 hover:bg-slate-100'
+      } ${className}`}
     >
       <span>{item.label}</span>
       <span className="text-xs">{item.count ?? '…'}</span>
@@ -33,6 +55,7 @@ function NavItem({ item, className = '' }) {
 
 export default function Layout() {
   const NAV = useNav();
+  const section = useCurrentSection();
   return (
     <div className="flex h-dvh overflow-hidden bg-white">
       {/* Desktop sidebar (md and up) */}
@@ -40,7 +63,7 @@ export default function Layout() {
         <div className="px-5 pt-5 pb-4 text-base font-semibold">Shënime Takimesh</div>
         <nav className="space-y-0.5 px-3 text-sm">
           {NAV.map((item) => (
-            <NavItem key={item.to} item={item} />
+            <NavItem key={item.to} item={item} active={item.to === section} />
           ))}
         </nav>
         <div className="mt-auto border-t border-slate-200 p-3">
@@ -59,7 +82,7 @@ export default function Layout() {
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 py-2 text-sm">
             {NAV.map((item) => (
-              <NavItem key={item.to} item={item} className="shrink-0" />
+              <NavItem key={item.to} item={item} active={item.to === section} className="shrink-0" />
             ))}
           </nav>
         </div>
