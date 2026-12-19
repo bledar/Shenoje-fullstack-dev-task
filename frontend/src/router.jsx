@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, lazyRouteComponent, redirec
 import Layout from './components/Layout.jsx';
 import NotFoundPage from './components/NotFoundPage.jsx';
 import { ToastProvider } from './components/Toast.jsx';
+import { UnsavedChangesProvider } from './context/UnsavedChangesContext.jsx';
 import { LoadingState } from './components/states.jsx';
 import NotesListPage from './features/notes-list/NotesListPage.jsx';
 import SharedNotesListPage from './features/shared-notes-list/SharedNotesListPage.jsx';
@@ -13,7 +14,9 @@ import TrashListPage from './features/trash-list/TrashListPage.jsx';
 const rootRoute = createRootRoute({
   component: () => (
     <ToastProvider>
-      <Layout />
+      <UnsavedChangesProvider>
+        <Layout />
+      </UnsavedChangesProvider>
     </ToastProvider>
   ),
   notFoundComponent: NotFoundPage,

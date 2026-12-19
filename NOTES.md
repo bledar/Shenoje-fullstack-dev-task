@@ -105,7 +105,7 @@ frontend/src/
     - Flow tests render the **whole app** (real routes and providers) at a URL, against a small in-memory fake of the API. The fake is plugged in as the axios adapter, so the app's own interceptors (`X-User-Id`, `ApiError`) still run.
     - They cover the user picker and switching user, the lists, search, loading, empty and error states, shared notes being read-only, editing (saving, field errors from the client and the API, the preview tab, trashing), the unsaved changes dialog (leaving and switching user), and Koshi (restore, the two-click delete, selecting several).
     - The fake API is not the real one: the backend's rules are tested against Postgres in `backend/test`.
-- **Bundle.** The note page (editor, form and Markdown) is loaded on demand. The main bundle is 426 kB (140 kB gzipped). Hovering a note card already loads the note page code.
+- **Bundle.** The note page (editor, form and Markdown) is loaded on demand. The main bundle is 429 kB (141 kB gzipped). Hovering a note card already loads the note page code.
 
 ## With more time
 

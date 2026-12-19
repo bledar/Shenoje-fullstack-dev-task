@@ -5,8 +5,9 @@ import MarkdownView from '../../components/MarkdownView.jsx';
 import NoteHeader from '../../components/NoteHeader.jsx';
 import NoteMeta from '../../components/NoteMeta.jsx';
 import { useToast } from '../../components/Toast.jsx';
+import UnsavedChangesDialog from '../../components/UnsavedChangesDialog.jsx';
+import { useRegisterUnsavedChanges } from '../../context/UnsavedChangesContext.jsx';
 import TrashNoteButton from '../trash-note/TrashNoteButton.jsx';
-import UnsavedChangesDialog from './components/UnsavedChangesDialog.jsx';
 import { useUpdateNote } from './useUpdateNote.js';
 import { validateBody, validateTitle } from './validation.js';
 
@@ -17,7 +18,8 @@ const errorBorder = (hasError) => (hasError ? 'border-red-400' : 'border-slate-2
 // - The same rules as the API run on every change (validation.js).
 // - On save, the API's own errors are put on the fields (errors.title /
 //   errors.body) and its message is shown in a toast.
-// - Leaving with unsaved changes asks first (useBlocker).
+// - Leaving with unsaved changes asks first (useBlocker), and so does
+//   switching user (useRegisterUnsavedChanges, asked by the user picker).
 export default function EditNoteForm({ note }) {
   const toast = useToast();
   const updateNote = useUpdateNote(note.id);
@@ -51,6 +53,8 @@ export default function EditNoteForm({ note }) {
     enableBeforeUnload: hasUnsavedChanges,
     withResolver: true,
   });
+  // Switching user is not a navigation: the user picker asks this instead.
+  useRegisterUnsavedChanges(hasUnsavedChanges);
 
   const tabClass = (name) =>
     `px-3 py-2 ${tab === name ? 'border-b-2 border-brand-600 font-medium text-brand-700' : 'text-slate-500 hover:text-slate-700'}`;
