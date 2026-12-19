@@ -31,12 +31,19 @@ function toAppError(err) {
     case 'entity.parse.failed':
       return new AppError(400, 'Të dhënat e dërguara nuk janë JSON i vlefshëm.', { code: 'INVALID_JSON' });
     case 'entity.too.large':
-      return new AppError(413, 'Të dhënat e dërguara janë shumë të mëdha.', { code: 'PAYLOAD_TOO_LARGE' });
+      // 400, not 413: the README limits the API to 400/401/403/404/500.
+      return new AppError(400, 'Të dhënat e dërguara janë shumë të mëdha.', { code: 'PAYLOAD_TOO_LARGE' });
     case 'charset.unsupported':
     case 'encoding.unsupported':
     case 'request.aborted':
     case 'request.size.invalid':
       return new AppError(400, 'Kërkesa nuk mund të lexohej.', { code: 'BAD_REQUEST' });
+  }
+
+  // A URL Express cannot decode, e.g. /api/notes/%E0%A4%A (the router throws
+  // a URIError with status 400). Without this it would become a 500.
+  if (err instanceof URIError || err?.status === 400) {
+    return new AppError(400, 'Adresa e kërkesës nuk është e vlefshme.', { code: 'BAD_REQUEST' });
   }
 
   return new AppError(500, 'Ndodhi një gabim i papritur. Provoni përsëri më vonë.', { code: 'INTERNAL_ERROR' });
