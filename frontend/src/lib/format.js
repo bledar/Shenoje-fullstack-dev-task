@@ -24,3 +24,6 @@ export function formatRelative(iso) {
   }
   return 'tani';
 }
+
+// "1 shënim", "3 shënime"
+export const formatNoteCount = (n) => `${n} ${n === 1 ? 'shënim' : 'shënime'}`;
