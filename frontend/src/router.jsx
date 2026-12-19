@@ -55,6 +55,7 @@ const trashRoute = createRoute({
   component: TrashListPage,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, notesRoute, noteRoute, sharedRoute, trashRoute]);
+// Exported for the tests, which build their own router on an in-memory history.
+export const routeTree = rootRoute.addChildren([indexRoute, notesRoute, noteRoute, sharedRoute, trashRoute]);
 
 export const router = createRouter({ routeTree, defaultPreload: 'intent' });

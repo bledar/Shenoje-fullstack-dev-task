@@ -14,4 +14,10 @@ export default defineConfig({
     // Calls to /api/* go to the Express backend, so you don't need CORS in dev.
     proxy: { '/api': 'http://localhost:4000' },
   },
+  // Vitest: components render in jsdom, with the same plugins (React Compiler
+  // included) as the app. See src/test/ for the setup and helpers.
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+  },
 });
